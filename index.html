@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreeQwen Client</title>
+    
+    <!-- Подключение CDN библиотек -->
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/core.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/python.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/javascript.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/bash.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/json.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/xml.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/languages/css.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Шапка приложения -->
+        <header class="app-header">
+            <div class="header-left">
+                <h1 class="app-title">FreeQwen Client</h1>
+                <span class="status-indicator" id="status-indicator" title="Статус подключения"></span>
+            </div>
+            
+            <div class="header-center">
+                <!-- Кастомный селектор моделей -->
+                <div class="model-selector-wrapper">
+                    <select id="model-select" class="model-select" title="Выберите модель">
+                        <option value="" disabled selected>Загрузка моделей...</option>
+                    </select>
+                    <div class="model-search-input" id="model-search-wrapper" style="display: none;">
+                        <input type="text" id="model-search" placeholder="Поиск модели..." autocomplete="off">
+                        <ul class="model-search-results" id="model-search-results"></ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <button class="icon-btn" id="new-chat-btn" title="Новый чат">
+                    <span class="btn-icon">🗑</span>
+                    <span class="btn-text">Новый чат</span>
+                </button>
+                <button class="icon-btn" id="settings-btn" title="Настройки">
+                    <span class="btn-icon">⚙️</span>
+                </button>
+            </div>
+        </header>
+        
+        <!-- Основная область чата -->
+        <main class="chat-container" id="chat-container">
+            <div class="chat-messages" id="chat-messages">
+                <!-- Приветственное сообщение -->
+                <div class="welcome-message">
+                    <div class="welcome-icon">💬</div>
+                    <h2>Добро пожаловать в FreeQwen Client</h2>
+                    <p>Выберите модель и начните диалог</p>
+                </div>
+            </div>
+            
+            <!-- Индикатор генерации -->
+            <div class="typing-indicator" id="typing-indicator" style="display: none;">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        </main>
+        
+        <!-- Область ввода -->
+        <footer class="input-area" id="input-area">
+            <!-- Превью изображения -->
+            <div class="image-preview-container" id="image-preview-container" style="display: none;">
+                <div class="image-preview-wrapper">
+                    <img id="image-preview" src="" alt="Preview">
+                    <button class="remove-image-btn" id="remove-image-btn" title="Удалить изображение">×</button>
+                </div>
+            </div>
+            
+            <div class="input-wrapper">
+                <button class="attach-btn" id="attach-btn" title="Прикрепить изображение">
+                    <span>📎</span>
+                </button>
+                <input type="file" id="file-input" accept="image/*" style="display: none;">
+                
+                <textarea 
+                    id="message-input" 
+                    placeholder="Введите сообщение... (Enter для отправки, Shift+Enter для новой строки)"
+                    rows="1"
+                    autocomplete="off"
+                ></textarea>
+                
+                <button class="send-btn" id="send-btn" title="Отправить сообщение">
+                    <span class="send-icon">➤</span>
+                </button>
+                
+                <button class="stop-btn" id="stop-btn" title="Остановить генерацию" style="display: none;">
+                    <span>⏹</span>
+                </button>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Модальное окно настроек -->
+    <dialog class="settings-modal" id="settings-modal">
+        <div class="modal-backdrop" id="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Настройки</h2>
+                <button class="close-modal-btn" id="close-modal-btn">×</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="setting-group">
+                    <label for="base-url-input">Base URL</label>
+                    <input 
+                        type="url" 
+                        id="base-url-input" 
+                        placeholder="http://localhost:3264/api"
+                        value="http://localhost:3264/api"
+                    >
+                    <small>Адрес сервера FreeQwenApi</small>
+                </div>
+                
+                <div class="setting-group">
+                    <label for="api-key-input">API Key (опционально)</label>
+                    <input 
+                        type="password" 
+                        id="api-key-input" 
+                        placeholder="sk-..."
+                    >
+                    <small>Ключ аутентификации, если требуется</small>
+                </div>
+                
+                <div class="setting-group">
+                    <label>Тема оформления</label>
+                    <div class="theme-toggle">
+                        <button class="theme-btn active" data-theme="dark" title="Тёмная тема">🌙</button>
+                        <button class="theme-btn" data-theme="light" title="Светлая тема">☀️</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="save-settings-btn" id="save-settings-btn">Сохранить</button>
+            </div>
+        </div>
+    </dialog>
+    
+    <!-- Подключение скриптов -->
+    <script src="script.js"></script>
+</body>
+</html>
