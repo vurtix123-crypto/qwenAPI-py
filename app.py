@@ -38,6 +38,7 @@ class ApiBridge:
         self.client: Optional[httpx.AsyncClient] = None
         self.current_task: Optional[asyncio.Task] = None
         self.chat_context: ChatContext = ChatContext()
+        self._connection_tested: bool = False
         
     async def _get_client(self) -> httpx.AsyncClient:
         """Получить или создать HTTP клиент"""
